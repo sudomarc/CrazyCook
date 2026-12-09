@@ -20,6 +20,34 @@ test('homepage is focused on the restaurant, menu and gallery', async ({ page })
   for (const href of anchors) await expect(page.locator(href)).toHaveCount(1);
 });
 
+test('primary content remains visible when JavaScript is disabled', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('.hero-content')).toBeVisible();
+    await expect(page.locator('#histoire')).toBeVisible();
+    await expect(page.locator('#menu')).toBeVisible();
+    await expect(page.locator('#galerie')).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('primary content remains visible when IntersectionObserver is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('.hero-content')).toBeVisible();
+  await expect(page.locator('#histoire .histoire-content')).toBeVisible();
+  await expect(page.locator('#menu .section-intro')).toBeVisible();
+  await expect(page.locator('#galerie')).toBeVisible();
+});
+
 test('all menu and gallery images load with useful alternative text', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('#galerie').scrollIntoViewIfNeeded();
