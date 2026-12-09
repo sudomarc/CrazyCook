@@ -285,8 +285,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .om-disclaimer { padding: 11px; background: #eee5d8; color: var(--cc-rust); font-size: 11px; line-height: 1.6; }
 .sticky-mobile-cta { z-index: 80; }
 .back-to-top { z-index: 90; }
-.reveal { transform: translateY(24px); transition: opacity .8s var(--cc-ease), transform .8s var(--cc-ease); }
-.reveal.is-visible { transform: translateY(0); }
+.reveal { transform: none; transition: opacity .8s var(--cc-ease), transform .8s var(--cc-ease); }
+.has-reveal-observer .reveal:not(.is-visible) { opacity: 0; transform: translateY(24px); }
+.reveal.is-visible { opacity: 1; transform: none; }
 @keyframes hero-drift { from { transform: scale(1.02) translateX(0); } to { transform: scale(1.08) translateX(-1.2%); } }
 
 [data-theme="dark"] {

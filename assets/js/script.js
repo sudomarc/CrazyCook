@@ -273,22 +273,24 @@ document.addEventListener('DOMContentLoaded', () => {
     // Note : imageLoaded et imageFailed sont définis de manière globale et en ligne dans index.html
     // pour éviter toute condition de course (race condition) avec le chargement des images.
     // Utilisation d'un IntersectionObserver pour ne lancer le timeout de sécurité que lorsque l'image commence à s'approcher de la zone visible (lazy loading).
-    const imageFallbackObserver = new IntersectionObserver((entries, obs) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                const imgEl = entry.target;
-                setTimeout(() => {
-                    if (!imgEl.classList.contains('loaded') && typeof window.imageFailed === 'function') {
-                        window.imageFailed(imgEl);
-                    }
-                }, 3500);
-                obs.unobserve(imgEl);
-            }
-        });
-    }, { rootMargin: '200px 0px' });
+    const imageFallbackObserver = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const imgEl = entry.target;
+                    setTimeout(() => {
+                        if (!imgEl.classList.contains('loaded') && typeof window.imageFailed === 'function') {
+                            window.imageFailed(imgEl);
+                        }
+                    }, 3500);
+                    obs.unobserve(imgEl);
+                }
+            });
+        }, { rootMargin: '200px 0px' })
+        : null;
 
     document.querySelectorAll('.skeleton-img').forEach((imgEl) => {
-        imageFallbackObserver.observe(imgEl);
+        imageFallbackObserver?.observe(imgEl);
     });
 
     /* ---------- Micro-feedback +1 lors de l'ajout au panier ---------- */
@@ -740,19 +742,25 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleHeader();
     window.addEventListener('scroll', toggleHeader, { passive: true });
 
-    // Intersection Observer pour les révélations d'éléments lors du scroll
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            }
+    // Le contenu reste visible par défaut. Les animations ne sont activées
+    // qu'après l'initialisation effective de l'observateur.
+    if (typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15
         });
-    }, {
-        threshold: 0.15
-    });
 
-    revealItems.forEach((item) => observer.observe(item));
+        revealItems.forEach((item) => observer.observe(item));
+        document.documentElement.classList.add('has-reveal-observer');
+    } else {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+    }
 
     // Synchronisation dynamique des liens de navigation principale avec les sections visibles
     const sectionIds = ['histoire', 'menu', 'galerie'];
@@ -762,7 +770,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navLinks = document.querySelectorAll('.main-nav a[href]');
 
-    const syncNavObserver = new IntersectionObserver((entries) => {
+    if (typeof IntersectionObserver === 'function') {
+        const syncNavObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 const id = entry.target.getAttribute('id');
@@ -816,6 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
             threshold: 0
         });
         heroObserver.observe(heroSection);
+        }
     }
 
     // Attribution des écouteurs sur les boutons "Ajouter au panier"
@@ -1200,6 +1210,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Synchronisation dynamique de la navigation active au scroll avec attributs d'accessibilité (aria-current)
     const setupScrollSync = () => {
+        if (typeof IntersectionObserver !== 'function') return;
+
         const navLinks = document.querySelectorAll('.main-nav a[href]');
         const sections = [
             { el: document.querySelector('.hero'), linkHref: 'index.html' },

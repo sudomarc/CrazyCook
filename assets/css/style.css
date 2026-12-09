@@ -1101,9 +1101,14 @@ ul {
 }
 
 .reveal {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.9s var(--ease-premium), transform 0.9s var(--ease-premium);
+}
+
+.has-reveal-observer .reveal:not(.is-visible) {
     opacity: 0;
     transform: translateY(28px);
-    transition: opacity 0.9s var(--ease-premium), transform 0.9s var(--ease-premium);
 }
 
 .reveal.is-visible {
