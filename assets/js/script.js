@@ -23,6 +23,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const cartLiveStatus = document.getElementById('cart-live-status');
     const backToTopButton = document.getElementById('back-to-top');
 
+    // Les effets de défilement ne doivent jamais bloquer le panier ou la carte.
+    const createIntersectionObserver = (callback, options) => {
+        if (typeof window.IntersectionObserver !== 'function') return null;
+        try {
+            return new window.IntersectionObserver(callback, options);
+        } catch (error) {
+            console.warn('IntersectionObserver indisponible : animations désactivées.', error);
+            return null;
+        }
+    };
+    const observeSafely = (observer, target) => {
+        if (!observer || !target) return false;
+        try {
+            observer.observe(target);
+            return true;
+        } catch (error) {
+            console.warn('Observation de défilement impossible : animation ignorée.', error);
+            return false;
+        }
+    };
+
     // Annonce vocale pour les lecteurs d'écran lors des modifications du panier
     const announceCartAction = (message) => {
         if (cartLiveStatus) {
@@ -273,24 +294,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Note : imageLoaded et imageFailed sont définis de manière globale et en ligne dans index.html
     // pour éviter toute condition de course (race condition) avec le chargement des images.
     // Utilisation d'un IntersectionObserver pour ne lancer le timeout de sécurité que lorsque l'image commence à s'approcher de la zone visible (lazy loading).
-    const imageFallbackObserver = typeof IntersectionObserver === 'function'
-        ? new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    const imgEl = entry.target;
-                    setTimeout(() => {
-                        if (!imgEl.classList.contains('loaded') && typeof window.imageFailed === 'function') {
-                            window.imageFailed(imgEl);
-                        }
-                    }, 3500);
-                    obs.unobserve(imgEl);
-                }
-            });
-        }, { rootMargin: '200px 0px' })
-        : null;
+    const imageFallbackObserver = createIntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                const imgEl = entry.target;
+                setTimeout(() => {
+                    if (!imgEl.classList.contains('loaded') && typeof window.imageFailed === 'function') {
+                        window.imageFailed(imgEl);
+                    }
+                }, 3500);
+                obs.unobserve(imgEl);
+            }
+        });
+    }, { rootMargin: '200px 0px' });
 
     document.querySelectorAll('.skeleton-img').forEach((imgEl) => {
-        imageFallbackObserver?.observe(imgEl);
+        observeSafely(imageFallbackObserver, imgEl);
     });
 
     /* ---------- Micro-feedback +1 lors de l'ajout au panier ---------- */
@@ -743,20 +762,20 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', toggleHeader, { passive: true });
 
     // Le contenu reste visible par défaut. Les animations ne sont activées
-    // qu'après l'initialisation effective de l'observateur.
-    if (typeof IntersectionObserver === 'function') {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.15
+    // qu'après l'initialisation ET l'observation de tous les éléments.
+    const revealObserver = createIntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
         });
+    }, { threshold: 0.15 });
 
-        revealItems.forEach((item) => observer.observe(item));
+    const allRevealItemsObserved = revealObserver &&
+        Array.from(revealItems).every((item) => observeSafely(revealObserver, item));
+
+    if (allRevealItemsObserved) {
         document.documentElement.classList.add('has-reveal-observer');
     } else {
         revealItems.forEach((item) => item.classList.add('is-visible'));
@@ -770,63 +789,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navLinks = document.querySelectorAll('.main-nav a[href]');
 
-    if (typeof IntersectionObserver === 'function') {
-        const syncNavObserver = new IntersectionObserver((entries) => {
+    const syncNavObserver = createIntersectionObserver((entries) => {
         entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-                const matchingLink = Array.from(navLinks).find((link) => link.getAttribute('href') === `#${id}`);
-
-                // BUGFIX : histoire/avis/faq n'ont pas de lien dans la nav.
-                // Sans lien correspondant, on ne touche à rien (sinon ça efface
-                // l'état actif de tous les liens, y compris "Accueil").
-                if (!matchingLink) return;
-
-                navLinks.forEach((link) => {
-                    if (link === matchingLink) {
-                        link.classList.add('active');
-                        link.setAttribute('aria-current', 'page');
-                    } else {
-                        link.classList.remove('active');
-                        link.removeAttribute('aria-current');
-                    }
-                });
-            }
+            if (!entry.isIntersecting) return;
+            const id = entry.target.getAttribute('id');
+            const matchingLink = Array.from(navLinks).find((link) => link.getAttribute('href') === `#${id}`);
+            if (!matchingLink) return;
+            navLinks.forEach((link) => {
+                if (link === matchingLink) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('active');
+                    link.removeAttribute('aria-current');
+                }
+            });
         });
     }, {
         root: null,
-        rootMargin: '-40% 0px -55% 0px', // Cibler le centre de l'écran pour la synchronisation précise du menu
+        rootMargin: '-40% 0px -55% 0px',
         threshold: 0
     });
+    if (syncNavObserver) {
+        sectionsToObserve.forEach((section) => observeSafely(syncNavObserver, section));
+    }
 
-    sectionsToObserve.forEach((section) => syncNavObserver.observe(section));
-
-    // Gérer l'état de l'accueil spécifique
     const heroSection = document.querySelector('.hero');
-    if (heroSection) {
-        const heroObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    navLinks.forEach((link) => {
-                        const hrefAttr = link.getAttribute('href');
-                        if (hrefAttr === 'index.html' || hrefAttr === '#') {
-                            link.classList.add('active');
-                            link.setAttribute('aria-current', 'page');
-                        } else {
-                            link.classList.remove('active');
-                            link.removeAttribute('aria-current');
-                        }
-                    });
+    const heroObserver = createIntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach((link) => {
+                const hrefAttr = link.getAttribute('href');
+                if (hrefAttr === 'index.html' || hrefAttr === '#') {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.classList.remove('active');
+                    link.removeAttribute('aria-current');
                 }
             });
-        }, {
-            root: null,
-            rootMargin: '-10% 0px -80% 0px',
-            threshold: 0
         });
-        heroObserver.observe(heroSection);
-        }
-    }
+    }, {
+        root: null,
+        rootMargin: '-10% 0px -80% 0px',
+        threshold: 0
+    });
+    observeSafely(heroObserver, heroSection);
 
     // Attribution des écouteurs sur les boutons "Ajouter au panier"
     document.querySelectorAll('.add-to-cart').forEach((button) => {
@@ -1210,8 +1218,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Synchronisation dynamique de la navigation active au scroll avec attributs d'accessibilité (aria-current)
     const setupScrollSync = () => {
-        if (typeof IntersectionObserver !== 'function') return;
-
         const navLinks = document.querySelectorAll('.main-nav a[href]');
         const sections = [
             { el: document.querySelector('.hero'), linkHref: 'index.html' },
@@ -1226,7 +1232,7 @@ document.addEventListener('DOMContentLoaded', () => {
             threshold: 0
         };
 
-        const scrollObserver = new IntersectionObserver((entries) => {
+        const scrollObserver = createIntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     const sectionMap = sections.find(s => s.el === entry.target);
@@ -1246,9 +1252,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }, observerOptions);
 
-        sections.forEach((sec) => {
-            if (sec.el) scrollObserver.observe(sec.el);
-        });
+        if (scrollObserver) {
+            sections.forEach((sec) => {
+                if (sec.el) observeSafely(scrollObserver, sec.el);
+            });
+        }
     };
 
     setupScrollSync();
