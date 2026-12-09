@@ -28,20 +28,20 @@ test('end-to-end order placement flow', async ({ page }) => {
 
   await page.locator('input[name="name"]').fill('Demo User');
   await page.locator('input[name="phone"]').fill('000000000');
-  await page.locator('input[name="address"]').fill('TODO_ADRESSE_ICI');
+  await page.locator('input[name="address"]').fill('Adresse fictive');
   await page.locator('#cart-validate').click();
 
   await page.locator('[data-payment="orange_money"]').click();
   await page.locator('input[name="omPhone"]').fill('000000000');
   await page.locator('#cart-validate').click();
 
-  await expect(page.locator('.cart-confirmation h4')).toContainText('Paiement confirmé', { timeout: 5000 });
+  await expect(page.locator('.cart-confirmation h4')).toContainText('Simulation terminée', { timeout: 5000 });
 
-  const whatsappBtn = page.locator('#open-whatsapp-btn');
+  const whatsappBtn = page.locator('#copy-demo-summary');
   await expect(whatsappBtn).toBeVisible();
   await expect(whatsappBtn).toBeFocused();
-  await expect(whatsappBtn).toHaveAttribute('aria-label', 'Ouvrir la commande sur WhatsApp');
-  await expect(whatsappBtn).toHaveAttribute('title', 'Ouvrir la commande sur WhatsApp');
+  await expect(whatsappBtn).toHaveAttribute('aria-label', 'Copier le récapitulatif de démonstration');
+  await expect(whatsappBtn).toHaveAttribute('title', 'Copier le récapitulatif de démonstration');
 });
 
 test('delivery form fields are preserved in real time when stepping back and forth', async ({ page }) => {
@@ -54,7 +54,7 @@ test('delivery form fields are preserved in real time when stepping back and for
   await page.locator('#cart-validate').click();
 
   await page.locator('input[name="name"]').fill('Mamadou Diallo');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
 
   // Step back to cart without submitting the form
@@ -66,7 +66,7 @@ test('delivery form fields are preserved in real time when stepping back and for
 
   // Verify typed inputs are preserved
   await expect(page.locator('input[name="name"]')).toHaveValue('Mamadou Diallo');
-  await expect(page.locator('input[name="phone"]')).toHaveValue('+224 628 00 00 00');
+  await expect(page.locator('input[name="phone"]')).toHaveValue('000000000');
   await expect(page.locator('input[name="address"]')).toHaveValue('Kaloum, Conakry');
 });
 
@@ -269,7 +269,7 @@ test('delivery estimate banner and note character counter update dynamically', a
   // Verify delivery estimate banner is visible
   const estimateBanner = page.locator('.delivery-estimate-banner');
   await expect(estimateBanner).toBeVisible();
-  await expect(estimateBanner).toContainText('Livraison estimée : 25 - 35 min');
+  await expect(estimateBanner).toContainText('Aucune livraison n’est demandée dans cette démonstration.');
 
   // Verify note character counter
   const noteTextarea = page.locator('#delivery-note');
@@ -312,23 +312,13 @@ test('cart stepper buttons update aria-label and title dynamically based on item
   await expect(minusBtn).toHaveAttribute('title', 'Diminuer la quantité');
 });
 
-test('contact phone copy button copies telephone number, updates button text, and announces action', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('contact section clearly identifies the form as a local demonstration', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('#contact').scrollIntoViewIfNeeded();
 
-  const copyPhoneBtn = page.locator('#copy-phone-btn');
-  await expect(copyPhoneBtn).toBeVisible();
-
-  await copyPhoneBtn.click();
-
-  // Verify visual feedback state on the button
-  await expect(copyPhoneBtn).toHaveClass(/copied/);
-  await expect(copyPhoneBtn.locator('.copy-btn-text')).toHaveText('Copié ! ✓');
-
-  // Verify screen reader live status announcement
-  const liveStatus = page.locator('#cart-live-status');
-  await expect(liveStatus).toHaveText('Numéro de téléphone copié dans le presse-papier.');
+  await expect(page.locator('.form-demo-notice')).toContainText('Formulaire de test');
+  await expect(page.locator('.form-demo-notice')).toContainText('Rien n’est envoyé ni sauvegardé');
+  await expect(page.locator('#copy-phone-btn')).toHaveCount(0);
 });
 
 test('menu action buttons update title tooltips dynamically on cart interaction', async ({ page }) => {
@@ -343,9 +333,9 @@ test('menu action buttons update title tooltips dynamically on cart interaction'
   // Title attribute should update with in-cart count
   await expect(firstAddBtn).toHaveAttribute('title', 'Ajouter Soupe de haricot noir au panier (1 dans le panier)');
 
-  // Verify footer social media links have title tooltips
-  const instagramLink = page.locator('.footer-socials a').first();
-  await expect(instagramLink).toHaveAttribute('title', 'CrazyCook sur Instagram');
+  // The footer exposes the project attribution, not unverified restaurant profiles.
+  await expect(page.locator('.footer-credit a')).toHaveAttribute('href', 'https://github.com/sudomarc');
+  await expect(page.locator('.footer-socials')).toHaveCount(0);
 });
 
 test('Ctrl+Enter shortcut submits contact and checkout delivery forms', async ({ page }) => {
@@ -354,7 +344,7 @@ test('Ctrl+Enter shortcut submits contact and checkout delivery forms', async ({
   // 1. Contact form submission via Ctrl+Enter
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await page.locator('#contact-nom').fill('Aissatou Bah');
-  await page.locator('#contact-telephone').fill('+224 620 00 00 00');
+  await page.locator('#contact-telephone').fill('000000000');
   const contactTextarea = page.locator('#contact-message');
   await contactTextarea.fill('Bonjour, quelle est votre offre traiteur ?');
   await contactTextarea.focus();
@@ -372,7 +362,7 @@ test('Ctrl+Enter shortcut submits contact and checkout delivery forms', async ({
   await page.locator('#cart-validate').click(); // Navigate to delivery step
 
   await page.locator('input[name="name"]').fill('Mamadou Diallo');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
   const deliveryNote = page.locator('#delivery-note');
   await deliveryNote.fill('Piment à part SVP');
@@ -423,7 +413,7 @@ test('telephone input fields specify inputmode="tel" for optimized mobile keyboa
 
   // 3. Orange Money telephone input
   await page.locator('input[name="name"]').fill('Demo User');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
   await page.locator('#cart-validate').click(); // Navigate to payment step
   await page.locator('[data-payment="orange_money"]').click(); // Open Orange Money form
@@ -439,7 +429,7 @@ test('payment options present descriptive ARIA attributes and support arrow key 
   await page.locator('#header-cart-toggle').click();
   await page.locator('#cart-validate').click(); // Delivery step
   await page.locator('input[name="name"]').fill('Demo User');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
   await page.locator('#cart-validate').click(); // Payment step
 
@@ -448,10 +438,10 @@ test('payment options present descriptive ARIA attributes and support arrow key 
   const backBtn = page.locator('#back-to-delivery');
 
   // Verify ARIA labels and tooltips
-  await expect(omOption).toHaveAttribute('aria-label', 'Payer avec Orange Money (Paiement mobile instantané)');
-  await expect(omOption).toHaveAttribute('title', 'Payer par Orange Money');
-  await expect(codOption).toHaveAttribute('aria-label', 'Payer à la livraison (Espèces à la réception)');
-  await expect(codOption).toHaveAttribute('title', 'Payer à la livraison');
+  await expect(omOption).toHaveAttribute('aria-label', 'Tester l’option Orange Money');
+  await expect(omOption).toHaveAttribute('title', 'Simuler l’option Orange Money');
+  await expect(codOption).toHaveAttribute('aria-label', 'Tester l’option paiement à la livraison');
+  await expect(codOption).toHaveAttribute('title', 'Simuler le paiement à la livraison');
   await expect(backBtn).toHaveAttribute('aria-label', "Retourner à l'étape des informations de livraison");
 
   // Verify initial focus is on first option
@@ -480,26 +470,12 @@ test('in-page anchor links transfer focus to target section and announce section
   await expect(liveStatus).toHaveText(/Navigation vers la section : .*/);
 });
 
-test('footer social media demo links prevent default scroll jump and announce action', async ({ page }) => {
+test('footer exposes only the verified project attribution and no placeholder social profiles', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-
-  // Scroll to footer
   await page.locator('.site-footer').scrollIntoViewIfNeeded();
 
-  const scrollYBefore = await page.evaluate(() => window.scrollY);
-
-  const instagramLink = page.locator('.footer-socials a').first();
-  await instagramLink.click();
-
-  const scrollYAfter = await page.evaluate(() => window.scrollY);
-
-  // Verify page did not jump to top (scrollY preserved)
-  expect(scrollYAfter).toBeGreaterThan(0);
-  expect(Math.abs(scrollYAfter - scrollYBefore)).toBeLessThan(50);
-
-  // Verify live region announcement
-  const liveStatus = page.locator('#cart-live-status');
-  await expect(liveStatus).toHaveText('CrazyCook sur Instagram (lien de démonstration).');
+  await expect(page.locator('.footer-credit a')).toHaveAttribute('href', 'https://github.com/sudomarc');
+  await expect(page.locator('.footer-socials')).toHaveCount(0);
 });
 
 test('Orange Money order confirmation presents copy transaction reference button with live status feedback', async ({ page, context }) => {
@@ -513,23 +489,23 @@ test('Orange Money order confirmation presents copy transaction reference button
 
   // Fill delivery details
   await page.locator('input[name="name"]').fill('Mamadou Diallo');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
   await page.locator('#cart-validate').click();
 
   // Select Orange Money payment option
   await page.locator('[data-payment="orange_money"]').click();
-  await page.locator('input[name="omPhone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="omPhone"]').fill('000000000');
   await page.locator('#cart-validate').click();
 
   // Wait for order confirmation
-  await expect(page.locator('.cart-confirmation h4')).toContainText('Paiement confirmé', { timeout: 5000 });
+  await expect(page.locator('.cart-confirmation h4')).toContainText('Simulation terminée', { timeout: 5000 });
 
   // Verify copy transaction reference button is present with proper ARIA attributes
   const copyRefBtn = page.locator('#copy-ref-btn');
   await expect(copyRefBtn).toBeVisible();
-  await expect(copyRefBtn).toHaveAttribute('aria-label', 'Copier la référence de transaction dans le presse-papier');
-  await expect(copyRefBtn).toHaveAttribute('title', 'Copier la référence');
+  await expect(copyRefBtn).toHaveAttribute('aria-label', 'Copier la référence de démonstration');
+  await expect(copyRefBtn).toHaveAttribute('title', 'Copier la référence de démonstration');
 
   // Click copy button and verify state and screen reader announcement
   await copyRefBtn.click();
@@ -537,7 +513,7 @@ test('Orange Money order confirmation presents copy transaction reference button
   await expect(copyRefBtn.locator('.copy-btn-text')).toHaveText('Copié ! ✓');
 
   const liveStatus = page.locator('#cart-live-status');
-  await expect(liveStatus).toHaveText('Référence de transaction copiée dans le presse-papier.');
+  await expect(liveStatus).toHaveText('Référence de démonstration copiée dans le presse-papier.');
 });
 
 test('contact form submission sets aria-busy, displays loading spinner, announces live status, and transfers focus on submit and reset', async ({ page }) => {
@@ -556,11 +532,10 @@ test('contact form submission sets aria-busy, displays loading spinner, announce
 
   // Verify aria-busy and spinner during submission
   await expect(contactForm).toHaveAttribute('aria-busy', 'true');
-  await expect(submitBtn).toContainText('Envoi en cours...');
-  await expect(submitBtn.locator('svg')).toBeVisible();
+  await expect(submitBtn).toContainText('Vérification en cours…');
 
   const liveStatus = page.locator('#cart-live-status');
-  await expect(liveStatus).toHaveText('Envoi de votre message en cours...');
+  await expect(liveStatus).toHaveText('Test du formulaire en cours… Aucun message ne sera envoyé.');
 
   // Wait for success panel
   const successPanel = page.locator('.contact-success-panel');
@@ -570,7 +545,7 @@ test('contact form submission sets aria-busy, displays loading spinner, announce
   // Verify focus transferred to reset button
   const resetBtn = page.locator('#contact-reset');
   await expect(resetBtn).toBeFocused();
-  await expect(liveStatus).toHaveText('Merci Fanta Camara ! Votre message a bien été reçu.');
+  await expect(liveStatus).toHaveText('Formulaire testé : aucun message n’a été envoyé.');
 
   // Click reset button
   await resetBtn.click();
@@ -623,7 +598,7 @@ test('checkout back navigation buttons present descriptive ARIA labels and title
 
   // Fill delivery info and navigate to Payment step
   await page.locator('input[name="name"]').fill('Demo User');
-  await page.locator('input[name="phone"]').fill('+224 628 00 00 00');
+  await page.locator('input[name="phone"]').fill('000000000');
   await page.locator('input[name="address"]').fill('Kaloum, Conakry');
   await page.locator('#cart-validate').click();
 
@@ -659,4 +634,63 @@ test('empty cart CTA closes drawer, transfers focus to menu section, and announc
   // Verify live region announcement
   const liveStatus = page.locator('#cart-live-status');
   await expect(liveStatus).toHaveText(/Navigation vers la section : .*/);
+});
+
+test('menu search, favorites and gallery lightbox are interactive', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  const search = page.locator('#menu-search');
+  await search.fill('pavlova');
+  await expect(page.locator('.dish-card:visible')).toHaveCount(1);
+  await expect(page.locator('.dish-card:visible')).toContainText('Pavlova à la mangue');
+
+  await search.fill('');
+  const favorite = page.locator('[data-favorite="Pavlova à la mangue"]');
+  await favorite.click();
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#favorites-toggle').click();
+  await expect(page.locator('.dish-card:visible')).toHaveCount(1);
+  await expect(page.locator('.dish-card:visible')).toContainText('Pavlova à la mangue');
+
+  await page.locator('#favorites-toggle').click();
+  await page.locator('.gallery-expand').first().click();
+  await expect(page.locator('#gallery-lightbox')).toBeVisible();
+  await page.locator('#lightbox-close').click();
+  await expect(page.locator('#gallery-lightbox')).not.toBeVisible();
+});
+
+test('mobile navigation opens, closes on anchor selection, and supports Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+
+  const toggle = page.locator('#nav-toggle');
+  const nav = page.locator('#primary-navigation');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav).toHaveClass(/is-open/);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await nav.locator('a[href="#menu"]').click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('demo purchase flow never exposes live payment or messaging claims', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('.add-to-cart').first().click();
+  await page.locator('#header-cart-toggle').click();
+  await page.locator('#cart-validate').click();
+  await page.locator('input[name="name"]').fill('Demo User');
+  await page.locator('input[name="phone"]').fill('000000000');
+  await page.locator('input[name="address"]').fill('Adresse fictive');
+  await page.locator('#cart-validate').click();
+  await page.locator('[data-payment="cod"]').click();
+
+  await expect(page.locator('.cart-confirmation h4')).toHaveText('Simulation terminée');
+  await expect(page.locator('.cart-confirmation')).toContainText('Aucune commande n’a été envoyée');
+  await expect(page.locator('#copy-demo-summary')).toBeVisible();
+  await expect(page.locator('#open-whatsapp-btn')).toHaveCount(0);
+  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
 });

@@ -1,22 +1,36 @@
 {
+  "demo": true,
+  "currency": "GNF",
   "menu": [
-    {
-      "title": "Brochettes d'agneau",
-      "category": "Plats",
-      "description": "Marinées au gingembre, servies avec du couscous grillé.",
-      "price": "14€"
-    },
     {
       "title": "Soupe de haricot noir",
       "category": "Entrées",
       "description": "Une soupe réconfortante, épicée et parfumée.",
-      "price": "8€"
+      "price": "8 000 GNF"
+    },
+    {
+      "title": "Salade de saison",
+      "category": "Entrées",
+      "description": "Une composition fraîche de saison, proposée en exemple.",
+      "price": "9 000 GNF"
+    },
+    {
+      "title": "Brochettes de bœuf",
+      "category": "Plats",
+      "description": "Brochettes marinées, accompagnement de saison.",
+      "price": "16 000 GNF"
+    },
+    {
+      "title": "Filet de poisson fumé",
+      "category": "Plats",
+      "description": "Filet fumé accompagné d’une garniture de saison.",
+      "price": "18 000 GNF"
     },
     {
       "title": "Pavlova à la mangue",
       "category": "Desserts",
-      "description": "Crème fouettée, fruits frais et notes de vanille.",
-      "price": "9€"
+      "description": "Crème fouettée, mangue et notes de vanille.",
+      "price": "10 000 GNF"
     }
   ]
 }

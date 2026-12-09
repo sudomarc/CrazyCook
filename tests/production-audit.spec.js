@@ -7,6 +7,8 @@ const REQUIRED_FILES = [
   '/sitemap.xml',
   '/llms.txt',
   '/site.webmanifest',
+  '/assets/css/refonte.css',
+  '/assets/js/enhancements.js',
   '/assets/img/favicon-16.png',
   '/assets/img/favicon-32.png',
   '/assets/img/apple-touch-icon.png',
@@ -31,11 +33,14 @@ test('production artifact has no browser or resource errors', async ({ page }) =
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('#avis')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(
-    /Mamadou S\\.|Fatoumata D\\.|Alexandre M\\.|Témoignages de nos convives|4\\.8 ★ · 210 avis/
-  );
+  await expect(page.locator('body')).toContainText('Site vitrine de démonstration');
+  await expect(page.locator('body')).toContainText('Aucune commande ni aucun paiement réel');
+  await expect(page.locator('body')).not.toContainText(/628 069 479|12 Avenue de l'Indépendance|4\.8 ★/);
+  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
   await expect(page.locator('a[href="#avis"]')).toHaveCount(0);
-
+  await expect(page.locator('body')).not.toContainText(
+    /Mamadou S\.|Fatoumata D\.|Alexandre M\.|Témoignages de nos convives|4\.8 ★ · 210 avis/
+  );
   const anchors = await page.locator('a[href^="#"]').evaluateAll((items) =>
     items.map((item) => item.getAttribute('href')).filter((href) => href && href !== '#')
   );
@@ -58,6 +63,7 @@ test('production artifact has no browser or resource errors', async ({ page }) =
   await expect(page.locator('[onload], [onerror], [onclick], [onchange], [onsubmit]')).toHaveCount(0);
   await expect(page.locator('title')).toHaveCount(1);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sudomarc.github.io/CrazyCook/');
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://sudomarc.github.io/CrazyCook/assets/img/og-cover.png');
@@ -78,9 +84,18 @@ test('production artifact has no browser or resource errors', async ({ page }) =
   expect(badResponses).toEqual([]);
 });
 
-test('production support files are reachable', async ({ request }) => {
+test('production support files and public sitemap are reachable', async ({ request }) => {
   for (const pathname of REQUIRED_FILES) {
     const response = await request.get(pathname);
     expect(response.status(), pathname).toBe(200);
   }
+
+  const sitemapResponse = await request.get('/sitemap.xml');
+  const sitemap = await sitemapResponse.text();
+  expect(sitemap).toContain('<loc>https://sudomarc.github.io/CrazyCook/</loc>');
+  expect((sitemap.match(/<loc>/g) || []).length).toBe(1);
+
+  const robotsResponse = await request.get('/robots.txt');
+  const robots = await robotsResponse.text();
+  expect(robots).toContain('Sitemap: https://sudomarc.github.io/CrazyCook/sitemap.xml');
 });

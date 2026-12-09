@@ -2,8 +2,9 @@
   "name": "CrazyCook",
   "short_name": "CrazyCook",
   "start_url": "/CrazyCook/",
+  "scope": "/CrazyCook/",
   "display": "standalone",
-  "background_color": "#f5f0e8",
-  "theme_color": "#1f1a17",
+  "background_color": "#f6f0e6",
+  "theme_color": "#211b16",
   "lang": "fr"
 }

@@ -1,15 +1,5 @@
 {
   "name": "CrazyCook",
   "url": "https://sudomarc.github.io/CrazyCook/",
-  "description": "Démo de site de restaurant statique : menu, galerie et parcours de commande, conçue par Sudomarc pour des démonstrations client.",
-  "address": "TODO_ADRESSE_ICI",
-  "city": "TODO_VILLE_ICI",
-  "postalCode": "TODO_CODE_POSTAL_ICI",
-  "country": "TODO_PAYS_ICI",
-  "telephone": "TODO_TEL_ICI",
-  "priceRange": "TODO_GAMME_DE_PRIX_ICI",
-  "openingHours": ["TODO_HORAIRES_ICI"],
-  "instagram": "TODO_INSTAGRAM_ICI",
-  "facebook": "TODO_FACEBOOK_ICI",
-  "tiktok": "TODO_TIKTOK_ICI"
+  "description": "CrazyCook par Sudomarc : démonstration d’un site vitrine de restaurant responsive, avec carte interactive, favoris, galerie immersive et parcours simulé."
 }
