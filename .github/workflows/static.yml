@@ -61,13 +61,16 @@ jobs:
         run: npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --remove-comments --remove-optional-tags --remove-redundant-attributes --remove-script-type-attributes --remove-tag-whitespace --use-short-doctype --minify-css true --minify-js true -o dist/index.html dist/index.html
 
       - name: Minify production CSS
-        run: npx --yes clean-css-cli@5.6.3 -o dist/assets/css/style.css dist/assets/css/style.css
+        run: |
+          npx --yes clean-css-cli@5.6.3 -o dist/assets/css/style.css dist/assets/css/style.css
+          npx --yes clean-css-cli@5.6.3 -o dist/assets/css/refonte.css dist/assets/css/refonte.css
 
       - name: Minify production JavaScript
         run: |
           set -euo pipefail
           npx --yes terser@5.36.0 dist/assets/js/script.js -c -m -o dist/assets/js/script.js
           npx --yes terser@5.36.0 dist/assets/js/image-fallback.js -c -m -o dist/assets/js/image-fallback.js
+          npx --yes terser@5.36.0 dist/assets/js/enhancements.js -c -m -o dist/assets/js/enhancements.js
 
       - name: Remove source maps
         run: find dist -type f -name '*.map' -delete

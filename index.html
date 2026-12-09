@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#211b16">
+    <meta name="color-scheme" content="light dark">
         <meta name="description" content="Démo de site de restaurant statique : menu, galerie et parcours de commande, conçue par Sudomarc pour des démonstrations client.">
     <meta name="author" content="Sudomarc">
     <meta name="robots" content="index,follow">
@@ -41,6 +43,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/refonte.css">
+    <link rel="preload" as="image" href="assets/img/hero-bg.jpg" fetchpriority="high">
     <script>
         // Définition immédiate des handlers d'images pour éviter toute condition de course (race condition)
         // si les images se chargent avant le chargement complet de script.js
@@ -87,6 +91,8 @@
     </script>
 </head>
 <body>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"><span></span></div>
+    <div class="demo-banner"><span class="demo-banner__dot" aria-hidden="true"></span><span>Site vitrine de démonstration</span><span class="demo-banner__divider" aria-hidden="true"></span><span>Panier et formulaire non connectés à un service réel</span></div>
     <!-- Éviter la navigation répétitive pour les lecteurs d'écran et la navigation clavier -->
     <a href="#main-content" class="skip-link">Passer au contenu principal</a>
     <!-- Zone d'annonce d'accessibilité dynamique pour la lecture d'écran -->
@@ -99,31 +105,18 @@
                 <img src="assets/img/logo.svg" alt="CrazyCook">
                 <span>CrazyCook</span>
             </a>
-            <nav class="main-nav" aria-label="Navigation principale">
+            <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Ouvrir la navigation"><span></span><span></span><span></span></button>
+            <nav class="main-nav" id="primary-navigation" aria-label="Navigation principale">
                 <ul>
-                    <li><a href="index.html" class="active">Accueil</a></li>
-                    <li><a href="#menu">Menu</a></li>
+                    <li><a href="index.html" class="active" aria-current="page">Accueil</a></li>
+                    <li><a href="#histoire">L’univers</a></li>
+                    <li><a href="#menu">La carte</a></li>
+                    <li><a href="#experience">L’expérience</a></li>
                     <li><a href="#galerie">Galerie</a></li>
+                    <li><a href="#faq">FAQ</a></li>
                     <li><a href="#contact">Contact</a></li>
-                    <li>
-                        <!-- Toggle thème sombre/clair -->
-                        <button id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Basculer le thème sombre — Touche T" title="Basculer le thème sombre [T]">
-                            <!-- Sun / Moon inline SVG — simple, pas de librairie -->
-                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                                <path id="theme-icon" d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 6a6 6 0 100 12 6 6 0 000-12z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
-                            </svg>
-                        </button>
-                    </li>
-                    <li>
-                        <button type="button" class="cart-icon-button" id="header-cart-toggle" aria-label="Ouvrir le panier" title="Ouvrir le panier" aria-expanded="false">
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M3 4h2l2.4 9.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L17 6H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                                <circle cx="10" cy="19" r="1.5" fill="currentColor"/>
-                                <circle cx="17" cy="19" r="1.5" fill="currentColor"/>
-                            </svg>
-                            <span class="cart-badge" id="header-cart-count">0</span>
-                        </button>
-                    </li>
+                    <li><button id="theme-toggle" class="theme-toggle" aria-pressed="false" aria-label="Basculer le thème sombre — Touche T" title="Basculer le thème sombre [T]"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path id="theme-icon" d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 6a6 6 0 100 12 6 6 0 000-12z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></button></li>
+                    <li><button type="button" class="cart-icon-button" id="header-cart-toggle" aria-label="Ouvrir le panier de démonstration" title="Ouvrir le panier de démonstration" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 9.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L17 6H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg><span class="cart-badge" id="header-cart-count">0</span></button></li>
                 </ul>
             </nav>
         </div>
@@ -131,123 +124,61 @@
 
     <main id="main-content" tabindex="-1">
         <!-- Hero -->
-        <section class="hero">
+        <section class="hero" aria-labelledby="hero-title">
+            <img class="hero-media" src="assets/img/hero-bg.jpg" alt="Photographie d’ambiance du modèle de site CrazyCook" fetchpriority="high" decoding="async" width="1920" height="1280">
+            <div class="hero-scrim" aria-hidden="true"></div>
             <div class="hero-content reveal">
-                <p class="eyebrow">Saveurs d’Afrique</p>
-                <h1>Cuisine de rue • Le goût du feu, du grain et de la mémoire.</h1>
-                <p>Une expérience gourmande au parfum du bois, des épices et des traditions partagées, servie avec une élégance discrète.</p>
-                <div class="hero-actions">
-                    <a href="#menu" class="button button-dark">Voir le menu</a>
-                    <a href="#histoire" class="button button-light">Notre histoire</a>
-                </div>
+                <p class="eyebrow">Un univers culinaire à explorer</p>
+                <p class="hero-overline">CrazyCook <span>—</span> modèle de site restaurant</p>
+                <h1 id="hero-title">Le goût du feu.<br><em>L’élégance du détail.</em></h1>
+                <p>Une vitrine digitale imaginée pour mettre une carte en valeur, raconter un univers et offrir une expérience de navigation mémorable. Ici, chaque interaction est présentée en mode démonstration.</p>
+                <div class="hero-actions"><a href="#menu" class="button button-dark">Explorer la carte <span aria-hidden="true">↗</span></a><a href="#experience" class="button button-light">Découvrir l’expérience</a></div>
+                <div class="hero-proof"><span>Design éditorial</span><span>Carte interactive</span><span>Responsive</span></div>
             </div>
-            <aside class="hero-aside reveal">
-                <p class="eyebrow">Édition de saison</p>
-                <h2>Brochettes, soups fumantes et grillades charnues.</h2>
-            </aside>
+            <aside class="hero-aside reveal"><span class="hero-aside__number">01 / 04</span><p class="eyebrow">L’esprit CrazyCook</p><h2>La cuisine comme un art de vivre.</h2><p>Textures, lumière et caractère — une direction artistique à personnaliser selon chaque adresse.</p><a href="#histoire" class="text-link">Entrer dans l’univers <span aria-hidden="true">↗</span></a></aside>
+            <a class="hero-scroll" href="#histoire" aria-label="Défiler vers la présentation"><span></span>Défiler pour explorer</a>
         </section>
 
         <!-- Notre Histoire -->
         <section id="histoire" class="section section-histoire">
             <div class="histoire-container">
-                <div class="histoire-content reveal">
-                    <p class="eyebrow">Notre histoire</p>
-                    <h2>Une cuisine de feu, d'épices et de transmission.</h2>
-                    <p class="histoire-lead">CrazyCook est né à Conakry de l’envie de célébrer la richesse des rituels culinaires d’Afrique de l'Ouest, sous un jour brut et contemporain.</p>
-                    <p>Pour nous, la cuisine africaine n'est pas figée dans le passé : elle vit, elle crépite, elle s'enrichit de chaque rencontre. Nos marinades longues, nos grillades au charbon de bois de saison et nos bouillons profonds racontent un retour à l'essentiel, à la pureté des goûts terrestres et à la convivialité authentique des grandes tablées.</p>
-
-                    <div class="histoire-stats">
-                        <div class="stat-item">
-                            <span class="stat-value">Depuis 2024</span>
-                            <span class="stat-label">Conakry</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value">Fait Maison</span>
-                            <span class="stat-label">Cuisine authentique</span>
-                        </div>
-                    </div>
+                <div class="histoire-content reveal"><p class="eyebrow">01 — L’intention</p><h2>Une expérience, <em>pas seulement une carte.</em></h2>
+                    <p class="histoire-lead">Une identité forte commence avant la première bouchée : elle se construit dans les images, les mots, le rythme et les détails.</p>
+                    <p>CrazyCook est un modèle de site vitrine conçu par Sudomarc. Il illustre une direction artistique inspirée des matières brutes, des cuisines généreuses et des tables de partage. Le contenu présenté ici est fictif et sert uniquement à montrer les possibilités du modèle.</p>
+                    <div class="histoire-stats"><div class="stat-item"><span class="stat-value">Mobile-first</span><span class="stat-label">Confort sur petit écran</span></div><div class="stat-item"><span class="stat-value">Interactif</span><span class="stat-label">Carte et parcours de démo</span></div><div class="stat-item"><span class="stat-value">Accessible</span><span class="stat-label">Clavier et lecteurs d’écran</span></div></div>
                 </div>
-                <div class="histoire-image reveal">
-                    <figure class="gallery-item">
-                        <div class="media-wrap">
-                            <span class="img-skeleton" aria-hidden="true"></span>
-                            <img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/chef-preparation.jpg" loading="lazy" alt="Le chef de CrazyCook en pleine préparation culinaire au feu de bois">
-                        </div>
-                        <figcaption>L'art du feu de bois</figcaption>
-                    </figure>
-                </div>
+                <div class="histoire-image reveal"><figure class="gallery-item"><div class="media-wrap"><span class="img-skeleton" aria-hidden="true"></span><img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/chef-preparation.jpg" loading="lazy" decoding="async" width="900" height="1100" alt="Préparation culinaire illustrant l’univers visuel du modèle CrazyCook"></div><figcaption>Une identité visuelle à personnaliser</figcaption></figure></div>
             </div>
         </section>
-
-        <!-- Avis / Témoignages -->
-        <section id="avis" class="section section-avis">
-            <div class="section-intro reveal">
-                <p class="eyebrow">Ce qu'on en dit</p>
-                <h2>Témoignages de nos convives.</h2>
-                <p>La plus belle des récompenses reste la mémoire de ceux qui s'attablent chez nous.</p>
-            </div>
-
-            <div class="avis-grid">
-                <article class="avis-card reveal">
-                    <div class="avis-stars" aria-label="Note de 5 étoiles">★★★★★</div>
-                    <blockquote class="avis-quote">
-                        « Une claque gustative absolue. Les brochettes de bœuf ont un goût de feu d'une authenticité rare. L'ambiance brute et feutrée nous fait voyager dès le premier instant. »
-                    </blockquote>
-                    <cite class="avis-author">— Mamadou S.</cite>
-                </article>
-
-                <article class="avis-card reveal">
-                    <div class="avis-stars" aria-label="Note de 5 étoiles">★★★★★</div>
-                    <blockquote class="avis-quote">
-                        « Enfin un lieu à Conakry qui allie modernité esthétique et respect absolu des rituels de cuisson. La soupe de haricot noir est d’un réconfort infini. »
-                    </blockquote>
-                    <cite class="avis-author">— Fatoumata D.</cite>
-                </article>
-
-                <article class="avis-card reveal">
-                    <div class="avis-stars" aria-label="Note de 5 étoiles">★★★★★</div>
-                    <blockquote class="avis-quote">
-                        « Le service est d'une élégance rare, discret et attentif. Chaque plat est présenté comme une œuvre d’art rustique. Un incontournable absolu de notre ville. »
-                    </blockquote>
-                    <cite class="avis-author">— Alexandre M.</cite>
-                </article>
-            </div>
-        </section>
-
-        <!-- Menu -->
-        <section id="menu" class="section">
+<!-- Menu -->
+        <section id="menu" class="section section-menu">
             <div class="section-intro reveal">
                 <p class="eyebrow">Menu</p>
-                    <div class="menu-intro-row">
-                        <h2>Une carte pensée comme un parcours.</h2>
-                        <!-- Badge d'avis / social proof (placeholder) -->
-                        <div class="rating-badge" aria-hidden="true">4.8 ★ · 210 avis</div>
-                    </div>
-                <p>Chaque plat est préparé pour raconter un lieu, une saison et un rythme de vie.</p>
+                    <div class="menu-intro-row"><h2>Une carte pensée comme un parcours.</h2><span class="menu-demo-note">Plats et prix fictifs — démonstration</span></div>
+                <p>Parcourez les exemples, recherchez une idée et testez le panier : aucune commande réelle ne sera envoyée.</p>
             </div>
 
                 <!-- Bannière de recommandation de la dernière commande (injectée si donnée disponible) -->
-                <div id="reorder-banner" class="reorder-banner" role="region" aria-label="Recommander votre dernière commande" aria-live="polite" hidden>
+                <div id="reorder-banner" class="reorder-banner" role="region" aria-label="Rejouer votre dernière simulation" aria-live="polite" hidden>
                     <div class="reorder-content">
                         <div class="reorder-text">
-                            <strong>Recommander votre dernière commande</strong>
+                            <strong>Rejouer votre dernière simulation</strong>
                             <small id="reorder-summary"></small>
                         </div>
                         <div class="reorder-actions">
-                            <button id="reorder-button" class="button button-dark" aria-label="Recommander votre dernière commande" title="Recommander votre dernière commande">Recommander</button>
-                            <button id="reorder-dismiss" class="button button-light" aria-label="Fermer la recommandation de commande" title="Fermer la recommandation">✕</button>
+                            <button id="reorder-button" class="button button-dark" aria-label="Recommander votre dernière commande" title="Rejouer la simulation">Rejouer</button>
+                            <button id="reorder-dismiss" class="button button-light" aria-label="Fermer la recommandation de simulation" title="Fermer la recommandation">✕</button>
                         </div>
                     </div>
                 </div>
 
             <!-- Filtres de catégories du menu (WAI-ARIA Tabs) -->
-            <div class="menu-filters reveal" role="tablist" aria-label="Filtrer la carte du menu par catégorie">
-                <button type="button" class="menu-filter-btn active" role="tab" aria-selected="true" tabindex="0" data-category="all">Tous</button>
-                <button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Entrées">Entrées</button>
-                <button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Plats">Plats</button>
-                <button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Desserts">Desserts</button>
+            <div class="menu-tools reveal">
+                <label class="menu-search"><span class="sr-only">Rechercher dans la carte</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input id="menu-search" type="search" placeholder="Rechercher un plat…" autocomplete="off"></label>
+                <div class="menu-filters" role="tablist" aria-label="Filtrer la carte par catégorie"><button type="button" class="menu-filter-btn active" role="tab" aria-selected="true" tabindex="0" data-category="all">Tout voir</button><button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Entrées">Entrées</button><button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Plats">Plats</button><button type="button" class="menu-filter-btn" role="tab" aria-selected="false" tabindex="-1" data-category="Desserts">Desserts</button></div>
+                <button type="button" class="favorites-toggle" id="favorites-toggle" aria-pressed="false">♡ <span>Mes favoris</span></button>
             </div>
-
+            <p class="menu-results sr-only" id="menu-results" aria-live="polite"></p>
             <div class="menu-categories">
                 <div class="category-block reveal" data-category="Entrées">
                     <h3>Entrées</h3>
@@ -256,10 +187,10 @@
                             <h4>Soupe de haricot noir</h4>
                             <span class="dish-price">8 000 GNF</span>
                         </div>
-                        <span class="order-pill">Commandé 34 fois aujourd'hui</span>
                         <p class="dish-desc">Bouillon profond, graines torréfiées et herbes fraîches.</p>
                         <p class="dish-detail">Un premier geste réconfortant, à la fois rustique et raffiné.</p>
                         <div class="dish-actions">
+                            <button type="button" class="favorite-toggle" data-favorite="Soupe de haricot noir" aria-pressed="false" aria-label="Favori : Soupe de haricot noir" title="Ajouter Soupe de haricot noir aux favoris">♡</button>
                             <button type="button" class="add-to-cart" data-name="Soupe de haricot noir" data-price="8000" aria-label="Ajouter Soupe de haricot noir au panier" title="Ajouter Soupe de haricot noir au panier">Ajouter au panier</button>
                         </div>
                     </article>
@@ -271,6 +202,7 @@
                         <p class="dish-desc">Feuilles rôties, agrumes, noix et sauce de miel épicé.</p>
                         <p class="dish-detail">Équilibre, fraîcheur, et une vraie présence de terre.</p>
                         <div class="dish-actions">
+                            <button type="button" class="favorite-toggle" data-favorite="Salade de saison" aria-pressed="false" aria-label="Favori : Salade de saison" title="Ajouter Salade de saison aux favoris">♡</button>
                             <button type="button" class="add-to-cart" data-name="Salade de saison" data-price="9000" aria-label="Ajouter Salade de saison au panier" title="Ajouter Salade de saison au panier">Ajouter au panier</button>
                         </div>
                     </article>
@@ -283,10 +215,10 @@
                             <h4>Brochettes de bœuf</h4>
                             <span class="dish-price">16 000 GNF</span>
                         </div>
-                        <span class="order-pill">Commandé 58 fois aujourd'hui</span>
                         <p class="dish-desc">Marinées au gingembre, servies avec du couscous grillé.</p>
                         <p class="dish-detail">Un plat de partage, pensé pour la table et le feu.</p>
                         <div class="dish-actions">
+                            <button type="button" class="favorite-toggle" data-favorite="Brochettes de bœuf" aria-pressed="false" aria-label="Favori : Brochettes de bœuf" title="Ajouter Brochettes de bœuf aux favoris">♡</button>
                             <button type="button" class="add-to-cart" data-name="Brochettes de bœuf" data-price="16000" aria-label="Ajouter Brochettes de bœuf au panier" title="Ajouter Brochettes de bœuf au panier">Ajouter au panier</button>
                         </div>
                     </article>
@@ -295,10 +227,10 @@
                             <h4>Filet de poisson fumé</h4>
                             <span class="dish-price">18 000 GNF</span>
                         </div>
-                        <span class="order-pill">Commandé 27 fois aujourd'hui</span>
                         <p class="dish-desc">Épices douces, purée de pois cassés et huile d’herbes.</p>
                         <p class="dish-detail">Le genre de plat qui ralentit le temps.</p>
                         <div class="dish-actions">
+                            <button type="button" class="favorite-toggle" data-favorite="Filet de poisson fumé" aria-pressed="false" aria-label="Favori : Filet de poisson fumé" title="Ajouter Filet de poisson fumé aux favoris">♡</button>
                             <button type="button" class="add-to-cart" data-name="Filet de poisson fumé" data-price="18000" aria-label="Ajouter Filet de poisson fumé au panier" title="Ajouter Filet de poisson fumé au panier">Ajouter au panier</button>
                         </div>
                     </article>
@@ -314,6 +246,7 @@
                         <p class="dish-desc">Crème vanillée, fruits qui éclatent et caramel croustillant.</p>
                         <p class="dish-detail">Légère, lumineuse, et pourtant très marquée.</p>
                         <div class="dish-actions">
+                            <button type="button" class="favorite-toggle" data-favorite="Pavlova à la mangue" aria-pressed="false" aria-label="Favori : Pavlova à la mangue" title="Ajouter Pavlova à la mangue aux favoris">♡</button>
                             <button type="button" class="add-to-cart" data-name="Pavlova à la mangue" data-price="10000" aria-label="Ajouter Pavlova à la mangue au panier" title="Ajouter Pavlova à la mangue au panier">Ajouter au panier</button>
                         </div>
                     </article>
@@ -321,8 +254,18 @@
             </div>
         </section>
 
+        <section id="experience" class="section section-experience">
+            <div class="section-intro reveal"><p class="eyebrow">03 — Les fonctionnalités</p><h2>Une vitrine qui <em>travaille chaque détail.</em></h2><p>Les modules ci-dessous sont visibles et testables dans ce prototype, sans services externes connectés.</p></div>
+            <div class="experience-grid">
+                <article class="experience-card experience-card--feature reveal"><span class="experience-index">01</span><div class="experience-icon" aria-hidden="true">⌕</div><h3>Une carte à explorer</h3><p>Recherche instantanée, filtres par catégorie, favoris et panier de démonstration.</p><a href="#menu" class="text-link">Explorer la carte <span aria-hidden="true">↗</span></a></article>
+                <article class="experience-card reveal"><span class="experience-index">02</span><div class="experience-icon" aria-hidden="true">✳</div><h3>Une galerie immersive</h3><p>Visuels grand format, ouverture en plein écran et navigation au clavier.</p><a href="#galerie" class="text-link">Voir la galerie <span aria-hidden="true">↗</span></a></article>
+                <article class="experience-card reveal"><span class="experience-index">03</span><div class="experience-icon" aria-hidden="true">◐</div><h3>Un confort personnalisé</h3><p>Thème clair ou sombre, animations mesurées et respect des préférences de mouvement.</p><a href="#contact" class="text-link">Voir le formulaire <span aria-hidden="true">↗</span></a></article>
+            </div>
+            <div class="experience-foot reveal"><span>Conçu pour s’adapter</span><p>Mobile · Tablette · Ordinateur · Navigation tactile et clavier</p></div>
+        </section>
+
         <!-- Galerie -->
-        <section id="galerie" class="section">
+        <section id="galerie" class="section section-gallery">
             <div class="section-intro reveal">
                 <p class="eyebrow">Galerie</p>
                 <h2>Le plaisir se voit autant qu’il se goûte.</h2>
@@ -335,172 +278,65 @@
                         <span class="img-skeleton" aria-hidden="true"></span>
                         <img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/gallery-ambiance.jpg" loading="lazy" alt="Ambiance du restaurant">
                     </div>
-                    <figcaption>Ambiance de soirée</figcaption>
+                    <figcaption>Ambiance de soirée</figcaption><button type="button" class="gallery-expand" data-gallery-src="assets/img/gallery-ambiance.jpg" data-gallery-alt="Ambiance de soirée" aria-label="Agrandir : Ambiance de soirée">Agrandir <span aria-hidden="true">↗</span></button>
                 </figure>
                 <figure class="gallery-item reveal">
                     <div class="media-wrap">
                         <span class="img-skeleton" aria-hidden="true"></span>
                         <img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/gallery-plate.jpg" loading="lazy" alt="Assiette préparée">
                     </div>
-                    <figcaption>Assiette du chef</figcaption>
+                    <figcaption>Assiette du chef</figcaption><button type="button" class="gallery-expand" data-gallery-src="assets/img/gallery-plate.jpg" data-gallery-alt="Assiette du chef" aria-label="Agrandir : Assiette du chef">Agrandir <span aria-hidden="true">↗</span></button>
                 </figure>
                 <figure class="gallery-item tall reveal">
                     <div class="media-wrap">
                         <span class="img-skeleton" aria-hidden="true"></span>
                         <img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/gallery-kitchen.jpg" loading="lazy" alt="Cuisine en action">
                     </div>
-                    <figcaption>Service en cuisine</figcaption>
+                    <figcaption>Service en cuisine</figcaption><button type="button" class="gallery-expand" data-gallery-src="assets/img/gallery-kitchen.jpg" data-gallery-alt="Service en cuisine" aria-label="Agrandir : Service en cuisine">Agrandir <span aria-hidden="true">↗</span></button>
                 </figure>
                 <figure class="gallery-item reveal">
                     <div class="media-wrap">
                         <span class="img-skeleton" aria-hidden="true"></span>
                         <img class="skeleton-img" onload="imageLoaded(this)" onerror="imageFailed(this)" src="assets/img/gallery-service.jpg" loading="lazy" alt="Service en salle">
                     </div>
-                    <figcaption>Maison de saison</figcaption>
+                    <figcaption>Maison de saison</figcaption><button type="button" class="gallery-expand" data-gallery-src="assets/img/gallery-service.jpg" data-gallery-alt="Maison de saison" aria-label="Agrandir : Maison de saison">Agrandir <span aria-hidden="true">↗</span></button>
                 </figure>
             </div>
         </section>
 
         <!-- Section FAQ -->
-        <section id="faq" class="section reveal">
-            <div class="section-intro">
-                <p class="eyebrow">FAQ</p>
-                <h2>Des réponses à vos questions.</h2>
-                <p>Retrouvez toutes les informations sur nos services, de la livraison à nos secrets de cuisson.</p>
-            </div>
-
+        <section id="faq" class="section section-faq reveal">
+            <div class="section-intro"><p class="eyebrow">05 — Questions fréquentes</p><h2>Ce qu’il faut savoir <em>sur la démo.</em></h2><p>Les limites sont affichées clairement : ce prototype ne remplace pas un site commercial configuré.</p></div>
             <div class="faq-container">
-                <div class="faq-item">
-                    <button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-1">
-                        <span>Quelles sont vos zones de livraison ?</span>
-                        <svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </button>
-                    <div id="faq-answer-1" class="faq-content" role="region" aria-hidden="true">
-                        <div class="faq-content-inner">
-                            <p>Nous livrons actuellement dans toute la presqu'île de Kaloum ainsi que dans les quartiers de Dixinn, Bellevue et Madina à Conakry. Les frais de livraison sont fixes et s'élèvent à 2 000 GNF par commande.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-2">
-                        <span>Quels modes de paiement acceptez-vous ?</span>
-                        <svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </button>
-                    <div id="faq-answer-2" class="faq-content" role="region" aria-hidden="true">
-                        <div class="faq-content-inner">
-                            <p>Nous acceptons les paiements instantanés via Orange Money (directement simulables lors de votre commande sur le site) ainsi que le règlement en espèces à la livraison pour votre confort.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-3">
-                        <span>Quels sont vos horaires d'ouverture ?</span>
-                        <svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </button>
-                    <div id="faq-answer-3" class="faq-content" role="region" aria-hidden="true">
-                        <div class="faq-content-inner">
-                            <p>Notre restaurant et notre service de livraison sont ouverts tous les jours, du lundi au dimanche, de 11h00 à 22h00 sans interruption.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-4">
-                        <span>Quelle est votre politique de réservation ?</span>
-                        <svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </button>
-                    <div id="faq-answer-4" class="faq-content" role="region" aria-hidden="true">
-                        <div class="faq-content-inner">
-                            <p>Pour garantir la fraîcheur et la qualité de nos plats de feu et de grillades, nous vous conseillons de réserver vos grandes tablées au moins 24 heures à l'avance en nous envoyant un message WhatsApp ou en nous appelant directement.</p>
-                        </div>
-                    </div>
-                </div>
+                <div class="faq-item"><button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-1"><span>CrazyCook est-il un vrai restaurant ?</span><svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div id="faq-answer-1" class="faq-content" role="region" aria-hidden="true"><div class="faq-content-inner"><p>Non. CrazyCook est un modèle de site vitrine créé pour présenter une expérience digitale de restaurant. Les plats, textes et visuels sont des exemples.</p></div></div></div>
+                <div class="faq-item"><button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-2"><span>Puis-je passer une vraie commande ou payer ?</span><svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div id="faq-answer-2" class="faq-content" role="region" aria-hidden="true"><div class="faq-content-inner"><p>Non. Le panier et les étapes de paiement sont simulés dans le navigateur. Aucune commande n’est transmise, aucun paiement n’est déclenché et aucun commerçant n’est connecté.</p></div></div></div>
+                <div class="faq-item"><button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-3"><span>Les prix, horaires et coordonnées sont-ils réels ?</span><svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div id="faq-answer-3" class="faq-content" role="region" aria-hidden="true"><div class="faq-content-inner"><p>Les prix affichés sont purement illustratifs. Aucune adresse, aucun horaire, aucune zone de livraison ni aucun profil social n’est revendiqué comme vérifié dans cette démo.</p></div></div></div>
+                <div class="faq-item"><button class="faq-trigger" aria-expanded="false" aria-controls="faq-answer-4"><span>Que faut-il avant une mise en ligne commerciale ?</span><svg class="faq-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><div id="faq-answer-4" class="faq-content" role="region" aria-hidden="true"><div class="faq-content-inner"><p>Remplacer les contenus fictifs, fournir les coordonnées validées, puis connecter et tester un véritable service de formulaire, de réservation, de commande et de paiement si ces fonctions sont nécessaires.</p></div></div></div>
             </div>
         </section>
 
-        <section id="contact" class="section reveal">
-            <div class="section-intro">
-                <span class="eyebrow">Contact</span>
-                <h2>Une question, une envie ?</h2>
-                <p>Écrivez-nous ou passez nous voir — on répond vite.</p>
-            </div>
+        <section id="contact" class="section section-contact reveal">
+            <div class="section-intro"><p class="eyebrow">06 — Personnalisation</p><h2>Prêt à passer de la démo <em>à votre univers ?</em></h2><p>Ce bloc montre comment présenter une prise de contact. Le formulaire reste volontairement non connecté.</p></div>
             <div class="contact-shell">
-                <div class="contact-info">
-                    <p>
-                        <strong>Adresse</strong><br>
-                        <span id="contact-address-text">12 Avenue de l'Indépendance, Conakry</span>
-                        <button type="button" id="copy-address-btn" class="copy-btn" aria-label="Copier l'adresse dans le presse-papier" title="Copier l'adresse">
-                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                            <span class="copy-btn-text">Copier</span>
-                        </button>
-                    </p>
-                    <p><strong>Horaires</strong><br>Lun–Dim · 11h–22h</p>
-                    <p>
-                        <strong>Téléphone</strong><br>
-                        <a href="tel:+224628069479" id="contact-phone-text" class="contact-phone-link" aria-label="Appeler le +224 628 06 94 79">+224 628 069 479</a>
-                        <button type="button" id="copy-phone-btn" class="copy-btn" aria-label="Copier le numéro de téléphone dans le presse-papier" title="Copier le numéro de téléphone">
-                            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                            </svg>
-                            <span class="copy-btn-text">Copier</span>
-                        </button>
-                    </p>
-
-                    <!-- Carte Google Maps responsive et accessible -->
-                    <div class="contact-map">
-                        <iframe
-                            src="https://maps.google.com/maps?q=12%20Avenue%20de%20l'Independance,%20Conakry&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
-                            width="100%"
-                            height="250"
-                            style="border:0;"
-                            allowfullscreen=""
-                            loading="lazy"
-                            referrerpolicy="no-referrer-when-downgrade"
-                            title="Localisation de CrazyCook sur Google Maps"
-                        ></iframe>
-                    </div>
-                </div>
-                <div class="contact-form-wrapper">
-                    <form class="contact-form" id="restaurant-contact-form" onsubmit="return false;">
-                        <label for="contact-nom">
-                            <span>Nom complet <span class="required" aria-hidden="true">*</span></span>
-                            <input id="contact-nom" type="text" name="nom" placeholder="Votre nom" aria-label="Votre nom complet" autocomplete="name" required>
-                        </label>
-                        <label for="contact-telephone">
-                            <span>Numéro de téléphone <span class="required" aria-hidden="true">*</span></span>
-                            <input id="contact-telephone" type="tel" name="telephone" placeholder="Votre téléphone" aria-label="Votre numéro de téléphone" autocomplete="tel" inputmode="tel" required>
-                        </label>
-                        <label for="contact-message">
-                            <span>Votre message <span class="required" aria-hidden="true">*</span></span>
-                            <textarea id="contact-message" name="message" placeholder="Votre message ou question" aria-label="Votre message ou question" rows="4" maxlength="500" aria-describedby="contact-message-counter" required></textarea>
-                            <span id="contact-message-counter" class="contact-counter" aria-live="polite">0 / 500</span>
-                        </label>
-                        <button type="submit" class="button button-dark full" id="contact-submit" title="Envoyer le message (Ctrl+Entrée)">Envoyer</button>
+                <div class="contact-info"><span class="contact-overline">À configurer avant publication</span><h3>Votre marque mérite des informations exactes.</h3><p>Nom commercial, adresse, horaires, menu, tarifs, photos, contacts et liens sociaux doivent être fournis et vérifiés par l’exploitant.</p><div class="contact-checklist"><p><span>01</span> Contenus et identité</p><p><span>02</span> Coordonnées vérifiées</p><p><span>03</span> Services réellement connectés</p></div><a class="contact-github" href="https://github.com/sudomarc/CrazyCook" target="_blank" rel="noreferrer">Consulter le dépôt du projet <span aria-hidden="true">↗</span></a></div>
+                <div class="contact-form-wrapper"><div class="form-demo-notice"><strong>Formulaire de test</strong><span>Utilisez uniquement des données fictives. Rien n’est envoyé ni sauvegardé.</span></div>
+                    <form class="contact-form" id="restaurant-contact-form">
+                        <label for="contact-nom"><span>Nom de test <span class="required" aria-hidden="true">*</span></span><input id="contact-nom" type="text" name="nom" placeholder="Ex. Alex Demo" autocomplete="off" required></label>
+                        <label for="contact-telephone"><span>Téléphone fictif <span class="required" aria-hidden="true">*</span></span><input id="contact-telephone" type="tel" name="telephone" placeholder="000 000 000" autocomplete="off" inputmode="tel" required></label>
+                        <label for="contact-message"><span>Message de test <span class="required" aria-hidden="true">*</span></span><textarea id="contact-message" name="message" placeholder="Décrivez une demande fictive…" rows="4" maxlength="500" aria-describedby="contact-message-counter" required></textarea><span id="contact-message-counter" class="contact-counter" aria-live="polite">0 / 500</span></label>
+                        <button type="submit" class="button button-dark full" id="contact-submit" title="Tester le formulaire (Ctrl+Entrée)">Tester le formulaire</button>
                     </form>
                 </div>
             </div>
         </section>
 
+    <dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="Aperçu de la galerie"><button type="button" class="lightbox-close" id="lightbox-close" aria-label="Fermer la galerie">×</button><img id="lightbox-image" src="assets/img/gallery-ambiance.jpg" alt="Aperçu de la galerie CrazyCook" width="1200" height="900" loading="lazy" decoding="async"><p id="lightbox-caption">Aperçu de la galerie</p></dialog>
     </main>
 
     <!-- Sticky Mobile CTA Bar -->
     <div class="sticky-mobile-cta" id="sticky-mobile-cta">
         <a href="#menu" class="button button-dark sticky-cta-button">Voir le menu</a>
-        <button type="button" class="cart-icon-button" id="mobile-cart-toggle" aria-label="Ouvrir le panier" title="Ouvrir le panier" aria-expanded="false">
+        <button type="button" class="cart-icon-button" id="mobile-cart-toggle" aria-label="Ouvrir le panier de démonstration" title="Ouvrir le panier de démonstration" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 4h2l2.4 9.2a1 1 0 0 0 1 .8h8.4a1 1 0 0 0 1-.8L17 6H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                 <circle cx="10" cy="19" r="1.5" fill="currentColor"/>
@@ -519,9 +355,9 @@
 
     <div class="cart-overlay" id="cart-overlay"></div>
 
-    <aside class="cart-drawer" id="cart-drawer" aria-label="Panier de commande" aria-hidden="true" role="dialog" aria-modal="true">
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Panier de démonstration" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="cart-drawer__header">
-            <h3>Votre commande</h3>
+            <div><p class="cart-overline">Parcours interactif</p><h3>Panier de démonstration</h3></div>
             <button type="button" class="drawer-close" id="drawer-close" aria-label="Fermer le panier" title="Fermer le panier (Échap)">×</button>
         </div>
         <div class="checkout-stepper" id="checkout-stepper" hidden>
@@ -532,17 +368,18 @@
             <div class="step-line"></div>
             <div class="step-item" data-step="delivery">
                 <span class="step-number">2</span>
-                <span class="step-label">Livraison</span>
+                <span class="step-label">Coordonnées</span>
             </div>
             <div class="step-line"></div>
             <div class="step-item" data-step="payment">
                 <span class="step-number">3</span>
-                <span class="step-label">Paiement</span>
+                <span class="step-label">Options</span>
             </div>
         </div>
+        <p class="cart-demo-note">Les données restent dans cette page. Aucune commande ni aucun paiement réel ne sera effectué.</p>
         <div class="cart-drawer__body" id="cart-drawer-body">
             <!-- Injecté dynamiquement par le JS : liste d'articles ou formulaire de livraison -->
-            <p class="empty-state">Ajoutez un plat pour composer votre commande.</p>
+            <p class="empty-state">Ajoutez un plat pour tester le parcours.</p>
         </div>
         <div class="cart-drawer__footer">
             <div class="cart-total">
@@ -565,25 +402,7 @@
                 <p class="footer-philosophy">
                     Une cuisine de feu, d'épices et de transmission. Célébrer la richesse des rituels culinaires d'Afrique de l'Ouest sous un jour brut et contemporain.
                 </p>
-                <div class="footer-socials">
-                    <a href="#" aria-label="CrazyCook sur Instagram" title="CrazyCook sur Instagram">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                        </svg>
-                    </a>
-                    <a href="#" aria-label="CrazyCook sur Facebook" title="CrazyCook sur Facebook">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
-                        </svg>
-                    </a>
-                    <a href="#" aria-label="CrazyCook sur TikTok" title="CrazyCook sur TikTok">
-                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
-                        </svg>
-                    </a>
-                </div>
+                <p class="footer-credit">Un modèle de site vitrine conçu par <a href="https://github.com/sudomarc" target="_blank" rel="noreferrer">Sudomarc</a>.</p>
             </div>
 
             <!-- Colonne 2 : Découvrir -->
@@ -592,7 +411,7 @@
                 <ul>
                     <li><a href="#histoire">Notre Histoire</a></li>
                     <li><a href="#galerie">La Galerie</a></li>
-                    <li><a href="#avis">Témoignages</a></li>
+                    
                 </ul>
             </div>
 
@@ -608,23 +427,24 @@
 
             <!-- Colonne 4 : Commandes & Service -->
             <div class="footer-column">
-                <h3>Commandes</h3>
+                <h3>Démonstration</h3>
                 <ul>
-                    <li><a href="#menu">Passer commande</a></li>
-                    <li><a href="#" id="footer-cart-toggle">Voir le panier</a></li>
-                    <li><a href="#faq">Modes de livraison</a></li>
-                    <li><a href="#faq">Paiement Mobile</a></li>
-                    <li><a href="#faq">Aide & Support</a></li>
+                    <li><a href="#menu">Tester la carte</a></li>
+                    <li><a href="#" id="footer-cart-toggle">Voir le panier de démonstration</a></li>
+                    <li><a href="#faq">Parcours simulé</a></li>
+                    <li><a href="#faq">Options de paiement fictives</a></li>
+                    <li><a href="#faq">Comprendre la démo</a></li>
                 </ul>
             </div>
         </div>
 
         <div class="footer-bottom">
             <p class="footer-copyright">&copy; 2026 CrazyCook. Démo conçue par <a href="https://github.com/sudomarc">Sudomarc</a>. Tous droits réservés.</p>
-            <p class="footer-location">12 Avenue de l'Indépendance, Conakry</p>
+            <p class="footer-location">Prototype de présentation · Contenu fictif</p>
         </div>
     </footer>
 
-    <script src="assets/js/script.js"></script>
+    <script src="assets/js/script.js" defer></script>
+    <script src="assets/js/enhancements.js" defer></script>
 </body>
 </html>

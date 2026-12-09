@@ -1,28 +1,29 @@
 # CrazyCook
 
-> Static restaurant website template for demonstration and client presentation. It is not a live restaurant or ordering service.
+> Modèle de site vitrine de restaurant conçu par Sudomarc. Ce site public est une démonstration, pas un restaurant ni un service de commande réel.
 
-## Project
-CrazyCook is a single-page restaurant website template built with HTML, CSS and vanilla JavaScript.
+## Projet
+CrazyCook est un site monopage en HTML, CSS et JavaScript natifs. Il présente une direction artistique de restaurant, des interactions accessibles et une mise en page responsive.
 
-## Demo
+## Démonstration publique
 https://sudomarc.github.io/CrazyCook/
 
-## Sections in the public demo
-- Hero / presentation
-- Story
-- Menu
-- Gallery
-- FAQ
-- Contact
-- Cart and simulated checkout flow
+## Sections et interactions
+- Accueil éditorial et présentation de l’univers
+- Carte de démonstration avec recherche, filtres par catégorie, favoris et panier local
+- Section expérience et fonctionnalités
+- Galerie d’images avec aperçu agrandi
+- FAQ explicative
+- Formulaire de contact de test, non connecté à un service d’envoi
+- Thème clair/sombre, menu mobile, animations et navigation clavier
 
-## Editorial and functional limitations
-- CrazyCook is a template demonstration, not a verified restaurant business.
-- No genuine customer testimonials, review scores, customer counts, current orders or sales figures are published as verified facts.
-- The checkout flow is simulated; real orders and payments are not enabled.
-- Address, telephone, opening hours, prices and social profiles must be supplied and verified by the template operator before a client deployment.
-- The site does not make claims about a real restaurant location, current availability or delivery coverage.
+## Limites à respecter
+- Aucun restaurant réel n’est représenté comme vérifié.
+- Les plats, prix, descriptions et photos sont des exemples fictifs.
+- Aucun avis, note, nombre de commandes, horaire, adresse, téléphone ou profil social n’est présenté comme réel.
+- Le panier, les étapes de commande et les options de paiement sont des simulations locales. Aucune commande, réservation, livraison ou transaction n’est effectuée.
+- Le formulaire de contact ne transmet aucun message.
+- Aucune intégration backend, CRM, paiement ou messagerie n’est activée.
 
-## Customization
-Replace TODO_* values in `site.config.json` with verified restaurant information before adapting the template for a real business. Review all content and remove sample material that is not supported by evidence.
+## Avant toute adaptation commerciale
+Remplacer et vérifier chaque contenu fictif, fournir les coordonnées exactes de l’exploitant, puis configurer et tester séparément les vrais services de contact, réservation, commande, livraison et paiement qui seraient nécessaires. Ne publier aucun avis ni aucune donnée commerciale sans preuve.
