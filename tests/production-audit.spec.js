@@ -33,8 +33,12 @@ test('production artifact has no browser or resource errors', async ({ page }) =
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('#avis')).toHaveCount(0);
-  await expect(page.locator('body')).toContainText('Site vitrine de démonstration');
-  await expect(page.locator('body')).toContainText('Aucune commande ni aucun paiement réel');
+  await expect(page.locator('body')).toContainText('Site de démonstration');
+  await expect(page.locator('body')).toContainText('Simulation uniquement. Aucune commande ni aucun paiement réel');
+  await expect(page.locator('#experience')).toHaveCount(0);
+  await expect(page.locator('#faq')).toHaveCount(0);
+  await expect(page.locator('#contact')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/Une vitrine qui travaille chaque détail|Prêt à passer de la démo|Ce bloc montre comment présenter/);
   await expect(page.locator('body')).not.toContainText(/628 069 479|12 Avenue de l'Indépendance|4\.8 ★/);
   await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
   await expect(page.locator('a[href="#avis"]')).toHaveCount(0);
