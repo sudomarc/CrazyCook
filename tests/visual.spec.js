@@ -151,8 +151,14 @@ test('cash option ends in a local summary without creating a real order', async 
   await expect(page.locator('.cart-confirmation h4')).toHaveText('Simulation terminée');
   await expect(page.locator('.cart-demo-note')).toContainText('Aucune commande ni aucun paiement réel');
   await expect(page.locator('#copy-demo-summary')).toBeVisible();
-  await expect(page.locator('#open-whatsapp-btn')).toHaveCount(0);
-  await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+  const whatsappLink = page.locator('#open-whatsapp-btn');
+  await expect(whatsappLink).toBeVisible();
+  await expect(whatsappLink).toHaveAttribute('href', /^https:\/\/wa\.me\/224628069479\?text=/);
+  await expect(whatsappLink).toHaveAttribute('target', '_blank');
+  await expect(whatsappLink).toHaveAttribute('rel', /noopener/);
+  const whatsappUrl = new URL(await whatsappLink.getAttribute('href'));
+  expect(whatsappUrl.searchParams.get('text')).toContain('Soupe de haricot noir');
+  expect(whatsappUrl.searchParams.get('text')).toContain('Aucune commande ni aucun paiement ne sont confirmés');
 });
 
 test('Orange Money option produces only a DEMO reference', async ({ page, context }) => {
@@ -174,6 +180,9 @@ test('Orange Money option produces only a DEMO reference', async ({ page, contex
   await expect(page.locator('#cart-ref-code')).toHaveText(/^DEMO-/);
   await expect(page.locator('#copy-ref-btn')).toBeVisible();
   await expect(page.locator('#copy-demo-summary')).toBeVisible();
+  const whatsappUrl = new URL(await page.locator('#open-whatsapp-btn').getAttribute('href'));
+  expect(whatsappUrl.searchParams.get('text')).toContain('Orange Money (simulation uniquement');
+  expect(whatsappUrl.searchParams.get('text')).toContain('DEMO-');
 });
 
 test('mobile navigation opens, closes on Escape and follows real section links', async ({ page }) => {
