@@ -9,11 +9,11 @@ CrazyCook est un **modèle de site vitrine de restaurant** conçu par Sudomarc. 
 - Carte consultable avec recherche, catégories, favoris et panier local.
 - Parcours de commande et options de paiement simulés, sans transmission ni débit.
 - Galerie avec aperçu plein écran.
-- FAQ accessible, formulaire de test local, thème clair/sombre.
+- Thème clair/sombre.
 - SEO technique : titre, description, URL canonique, Open Graph, Twitter Cards, JSON-LD `WebSite`, robots.txt et sitemap.xml.
 - Préférences de mouvement réduit et interactions utilisables au clavier.
 
-Les plats, visuels et prix sont des exemples fictifs. Le formulaire n’envoie pas de message, le panier ne crée pas de commande et aucun paiement n’est connecté.
+Les plats, visuels et prix sont des exemples de présentation. Le panier est local : aucune commande ni aucun paiement n’est transmis.
 
 ## Développement local
 
