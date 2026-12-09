@@ -224,6 +224,43 @@ document.addEventListener('DOMContentLoaded', () => {
     // Calcul du sous-total du panier
     const getSubtotal = () => cart.reduce((total, item) => total + item.quantity * item.price, 0);
 
+    // Destination WhatsApp conservée depuis l'ancienne intégration CrazyCook.
+    // Le site ouvre un message prérempli ; l'utilisateur doit lui-même l'envoyer.
+    const WHATSAPP_PHONE = document.body.dataset.whatsappPhone?.replace(/\D/g, '') || '224628069479';
+    const buildWhatsAppOrderUrl = () => {
+        if (!/^\d{8,15}$/.test(WHATSAPP_PHONE)) return '';
+
+        const deliveryFee = 2000;
+        const paymentLabel = paymentMethod === 'orange_money'
+            ? 'Orange Money (simulation uniquement' + (transactionRef ? ', référence ' + transactionRef : '') + ' — aucun paiement réalisé)'
+            : 'Espèces à la livraison (simulation uniquement)';
+        const items = cart.map((item) =>
+            '• ' + item.quantity + ' × ' + item.name + ' — ' + formatPrice(item.price * item.quantity)
+        );
+        const message = [
+            'Bonjour CrazyCook,',
+            '',
+            'Je souhaite transmettre cette demande :',
+            '',
+            ...items,
+            '',
+            'Sous-total : ' + formatPrice(getSubtotal()),
+            'Frais de livraison indicatifs : ' + formatPrice(deliveryFee),
+            'Total indicatif : ' + formatPrice(getSubtotal() + deliveryFee),
+            '',
+            'Option choisie : ' + paymentLabel,
+            '',
+            'Informations de contact :',
+            'Nom : ' + deliveryInfo.name,
+            'Téléphone : ' + deliveryInfo.phone,
+            'Adresse : ' + deliveryInfo.address,
+            ...(deliveryInfo.note ? ['Note : ' + deliveryInfo.note] : []),
+            '',
+            'Message préparé depuis le site CrazyCook. Aucune commande ni aucun paiement ne sont confirmés par le site. Merci de confirmer la disponibilité et les modalités.'
+        ].join('\n');
+        return 'https://wa.me/' + WHATSAPP_PHONE + '?text=' + encodeURIComponent(message);
+    };
+
     // Déclenchement de l'animation CSS (bump/pulse) sur le badge du panier
     const bumpBadge = () => {
         if (cartCountBadge) {
@@ -570,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </button>
                         </p>
                     ` : ''}
-                    <p class="cart-congrats-text"></p>
+                    <p class="cart-congrats-text">Votre récapitulatif est prêt. Vous pouvez l’ouvrir dans WhatsApp et envoyer le message après vérification.</p>
                     <p><strong>Nom :</strong> ${escapeHtml(deliveryInfo.name)}</p>
                     <p><strong>Téléphone :</strong> ${escapeHtml(deliveryInfo.phone)}</p>
                     <p><strong>Adresse de test :</strong> ${escapeHtml(deliveryInfo.address)}</p>
@@ -581,7 +618,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="cart-summary__row"><span>Total fictif</span><strong>${formatPrice(totalWithDelivery)}</strong></div>
                     </div>
                     <div class="cart-confirmation-actions">
-                        <button type="button" class="button button-dark full" id="copy-demo-summary" aria-label="Copier le récapitulatif" title="Copier le récapitulatif">Copier le récapitulatif</button>
+                        <a class="button button-dark full" id="open-whatsapp-btn" href="${buildWhatsAppOrderUrl()}" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir le récapitulatif dans WhatsApp" title="Ouvrir le récapitulatif dans WhatsApp">Continuer sur WhatsApp <span aria-hidden="true">↗</span></a>
+                        <button type="button" class="button button-light full" id="copy-demo-summary" aria-label="Copier le récapitulatif" title="Copier le récapitulatif">Copier le récapitulatif</button>
                         <button type="button" class="button button-light full" id="restart-order" aria-label="Recommencer" title="Recommencer">Recommencer</button>
                     </div>
                 </div>
