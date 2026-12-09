@@ -48,6 +48,32 @@ test('primary content remains visible when IntersectionObserver is unavailable',
   await expect(page.locator('#galerie')).toBeVisible();
 });
 
+test('menu and cart remain interactive if IntersectionObserver initialization fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: class {
+        constructor() {
+          throw new Error('IntersectionObserver constructor failed');
+        }
+      },
+    });
+  });
+
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.locator('.add-to-cart').first().click();
+  await expect(page.locator('#header-cart-count')).toHaveText('1');
+
+  await page.locator('#header-cart-toggle').click();
+  await expect(page.locator('#cart-drawer')).toHaveClass(/is-open/);
+  await expect(page.locator('#cart-drawer-body')).toContainText('Soupe de haricot noir');
+
+  await page.locator('#drawer-close').click();
+  await page.locator('.menu-filter-btn[data-category="Entrées"]').click();
+  await expect(page.locator('.category-block:visible')).toHaveCount(1);
+  await expect(page.locator('.category-block:visible')).toHaveText(/Entrées/);
+});
+
 test('all menu and gallery images load with useful alternative text', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.locator('#galerie').scrollIntoViewIfNeeded();
